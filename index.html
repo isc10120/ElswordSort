@@ -8,99 +8,101 @@
 
     // 캐릭터 목록. lines의 한 줄이 한 전직 라인이고 순서대로 [1차, 2차, 3차]이다.
     // 한 전직에 카드가 여러 장이면(루시엘 3차) 배열로 적는다.
-    // 이미지: 1·2차는 images/이름.webp, 3차는 images/이름.png, 선택 화면용은 images/thumb/이름.webp
+    // 노전직 카드는 캐릭터 이름으로 한 장 만들고, 이름이 다르면(루시엘) base에 따로 적는다.
+    // 이미지: 노전직과 1·2차는 images/이름.webp, 3차는 images/이름.png, 선택 화면용은 images/thumb/이름.webp
+    // color는 배경이 투명한 이미지 뒤에 깔리는 색 (공식 캐릭터 목록 페이지의 캐릭터별 색)
     const characters = [
-        { name: '엘소드', lines: [
+        { name: '엘소드', color: '#a72f38', lines: [
             ['소드 나이트', '로드 나이트', '나이트 엠퍼러'],
             ['매직 나이트', '룬 슬레이어', '룬 마스터'],
             ['시스 나이트', '인피니티 소드', '임모탈'],
             ['루트 나이트', '세크리드 템플러', '제네시스']
         ] },
-        { name: '아이샤', lines: [
+        { name: '아이샤', color: '#913ab6', lines: [
             ['하이 매지션', '엘리멘탈 마스터', '에테르 세이지'],
             ['다크 매지션', '보이드 프린세스', '오즈 소서러'],
             ['배틀 매지션', '디멘션 위치', '메타모르피'],
             ['위즈 매지션', '미스틱 알케미스트', '로드 아조트']
         ] },
-        { name: '레나', lines: [
+        { name: '레나', color: '#a5cc42', lines: [
             ['컴뱃 레인저', '윈드 스니커', '아네모스'],
             ['스나이핑 레인저', '그랜드 아처', '데이브레이커'],
             ['트래핑 레인저', '나이트 와처', '트와일라잇'],
             ['포에틱 레인저', '테일 스피너', '프로피티스']
         ] },
-        { name: '레이븐', lines: [
+        { name: '레이븐', color: '#71777d', lines: [
             ['소드 테이커', '블레이드 마스터', '퓨리어스 블레이드'],
             ['오버 테이커', '레크리스 피스트', '레이지 하츠'],
             ['웨폰 테이커', '베테랑 커맨더', '노바 임퍼레이터'],
             ['베놈 테이커', '뮤턴트 리퍼', '레버넌트']
         ] },
-        { name: '이브', lines: [
+        { name: '이브', color: '#ef98ac', lines: [
             ['코드 엑조틱', '코드 네메시스', '코드 얼티메이트'],
             ['코드 아키텍처', '코드 엠프레스', '코드 에센시아'],
             ['코드 일렉트라', '코드 배틀 세라프', '코드 사리엘'],
             ['코드 언노운', '코드 페일리스', '코드 안티테제']
         ] },
-        { name: '청', lines: [
+        { name: '청', color: '#61c7da', lines: [
             ['퓨리 가디언', '아이언 팔라딘', '코멧 크루세이더'],
             ['슈팅 가디언', '데들리 체이서', '페이탈 팬텀'],
             ['쉘링 가디언', '택티컬 트루퍼', '센츄리온'],
             ['코르 가디언', '디바인 파네스', '디우스 아에르']
         ] },
-        { name: '아라', lines: [
+        { name: '아라', color: '#e37f1c', lines: [
             ['소선', '제천', '비천'],
             ['소마', '명왕', '범황'],
             ['소요', '수라', '대라'],
             ['소제', '양염', '일천']
         ] },
-        { name: '엘리시스', lines: [
+        { name: '엘리시스', color: '#a82d36', lines: [
             ['세이버 나이트', '그랜드 마스터', '엠파이어 소드'],
             ['파이로 나이트', '블레이징 하트', '플레임 로드'],
             ['다크 나이트', '크림슨 어벤저', '블러디 퀸'],
             ['소어 나이트', '파트로나', '아드레스티아']
         ] },
-        { name: '애드', lines: [
+        { name: '애드', color: '#7f5fd4', lines: [
             ['사이킥 트레이서', '루나틱 사이커', '둠 브링어'],
             ['아크 트레이서', '마스터 마인드', '도미네이터'],
             ['타임 트레이서', '디아볼릭 에스퍼', '매드 패러독스'],
             ['어펙트 트레이서', '디셈블러', '오버마인드']
         ] },
-        { name: '루시엘', lines: [
+        { name: '루시엘', color: '#2567c6', base: ['루', '시엘'], lines: [
             ['킬리아크(루)', '드레드 로드(시엘)', ['카타스트로피(어비셔)', '카타스트로피(티모리아)']],
             ['로열 가드(시엘)', '노블레스(루)', ['이노센트(슈발리에)', '이노센트(이슈타르)']],
-            ['디아블라(루)', '데모니오(시엘)', ['디앙겔리온(아눌라르)', '디앙겔리온(이블리스)']],
+            ['디아블라(루)', '데모니오(시엘)', ['디앙겔리온(아눌라르)', '디앙겔리온(이블리스)', '디앙겔리온(아눌라르 폭주)', '디앙겔리온(이블리스 폭주)']],
             ['엠프티니스(루)', '터비스(시엘)', ['데메르시오(니힐리다)', '데메르시오(티란누스)']]
         ] },
-        { name: '로제', lines: [
+        { name: '로제', color: '#f5c32c', lines: [
             ['헤비 배럴', '스톰 트루퍼', '템페스트 버스터'],
             ['블러디아', '크림슨 로제', '블랙 매서커'],
             ['발키리', '프레이야', '미네르바'],
             ['메탈 하트', '옵티머스', '프라임 오퍼레이터']
         ] },
-        { name: '아인', lines: [
+        { name: '아인', color: '#59c7a9', lines: [
             ['롭티 익스큐터', '아메 서머터지', '리히터'],
             ['롭티 엔파서', '에브루헨 아모치온', '블루헨'],
             ['롭티 원더러', '아포스타시아', '헤르셔'],
             ['롭티 슈라이어', '샤츠 레프리제', '비고트']
         ] },
-        { name: '라비', lines: [
+        { name: '라비', color: '#de4c78', lines: [
             ['스파키 차일드', '럼블 펌', '이터니티 위너'],
             ['트윙클 차일드', '샤이닝 로만티카', '라디언트 소울'],
             ['러스티 차일드', '데이드리머', '니샤 라비린스'],
             ['러프 차일드', '펑키 포핏', '트윈즈 피카로']
         ] },
-        { name: '노아', lines: [
+        { name: '노아', color: '#4048b1', lines: [
             ['세컨드 리벤저', '사일런트 섀도우', '리버레이터'],
             ['세컨드 셀렉션', '스텔라 캐스터', '셀레스티아'],
             ['세컨드 그리프', '페일 필그림', '닉스 피에타'],
             ['세컨드 디젝션', '헤이지 딜루전', '모르페우스']
         ] },
-        { name: '리티아', lines: [
+        { name: '리티아', color: '#429c70', lines: [
             ['포텐 파인더', '마이티 마이너', '젬블리스'],
             ['포춘 파인더', '그리디 원더', '애버리스'],
             ['패스 파인더', '리마 클라비스', '아클리스'],
             ['트릭 파인더', '시니컬 스니어', '미스치프']
         ] },
-        { name: '키림', lines: [
+        { name: '키림', color: '#ff665e', lines: [
             ['로스트 엔티티', '시니스터 엑자일', '엑시투스']
         ] }
         // 새 캐릭터는 여기에 추가
@@ -118,11 +120,21 @@
     // 소트에 참가하는 카드의 HTML. 시작 버튼을 누를 때 채워진다.
     var namMember = [];
 
-    function cardHtml(name, tier) {
+    // tier: 0 노전직, 1~3 전직 차수
+    function cardHtml(name, ci, tier) {
         return (
             "<div class='image-container'>" +
-            "<img src='images/" + name + (tier === 2 ? ".png" : ".webp") + "'> " +
+            "<img src='images/" + name + (tier === 3 ? ".png" : ".webp") + "' style='background-color: " + characters[ci].color + "'> " +
             "</div>" + name
+        );
+    }
+
+    function pickCardHtml(name, ci, tier) {
+        return (
+            "<label class='pick-card'>" +
+            "<input type='checkbox' data-name='" + name + "' data-char='" + ci + "' data-tier='" + tier + "'" + (tier === 3 ? " checked" : "") + ">" +
+            "<img src='images/thumb/" + name + ".webp' alt='' loading='lazy' width='75' height='112' style='background-color: " + characters[ci].color + "'>" +
+            "<span>" + name + "</span></label>"
         );
     }
 
@@ -131,13 +143,12 @@
         document.getElementById("pickerList").innerHTML = characters.map((c, ci) =>
             "<section class='pick-char'>" +
             "<label class='pick-name'><input type='checkbox' data-group='char' data-char='" + ci + "'>" + c.name + "</label>" +
-            "<div class='pick-lines'>" + c.lines.map(line =>
-                "<div class='pick-line'>" + line.map((job, tier) => [].concat(job).map(name =>
-                    "<label class='pick-card'>" +
-                    "<input type='checkbox' data-name='" + name + "' data-char='" + ci + "' data-tier='" + tier + "'" + (tier === 2 ? " checked" : "") + ">" +
-                    "<img src='images/thumb/" + name + ".webp' alt='' loading='lazy' width='75' height='112'>" +
-                    "<span>" + name + "</span></label>"
-                ).join("")).join("") + "</div>"
+            "<div class='pick-lines'>" +
+            "<div class='pick-line'>" + (c.base || [c.name]).map(name => pickCardHtml(name, ci, 0)).join("") + "</div>" +
+            c.lines.map(line =>
+                "<div class='pick-line'>" + line.map((job, i) =>
+                    [].concat(job).map(name => pickCardHtml(name, ci, i + 1)).join("")
+                ).join("") + "</div>"
             ).join("") + "</div></section>"
         ).join("");
 
@@ -179,7 +190,7 @@
     function startSort() {
         const picked = [...document.querySelectorAll("#picker input[data-name]:checked")];
         if (picked.length < 2) return;
-        namMember = shuffleArray(picked).map(card => cardHtml(card.dataset.name, Number(card.dataset.tier)));
+        namMember = shuffleArray(picked).map(card => cardHtml(card.dataset.name, card.dataset.char, Number(card.dataset.tier)));
 
         document.getElementById("picker").hidden = true;
         document.getElementById("battleNumber").hidden = false;
@@ -721,7 +732,7 @@ return str;
         margin-bottom: 3px;
         border: 2px solid transparent;
         border-radius: 6px;
-        background-color: #f9f9f9;
+        background-clip: padding-box;
         opacity: 0.45;
     }
     .pick-card input:checked + img {
@@ -754,9 +765,10 @@ a:hover{color:#99ccff;}
     <h1>엘소드 소트</h1>
     <div class="pick-bar">
         <label><input type="checkbox" data-group="all"> 전체</label>
-        <label><input type="checkbox" data-group="tier" data-tier="0"> 1차 전직</label>
-        <label><input type="checkbox" data-group="tier" data-tier="1"> 2차 전직</label>
-        <label><input type="checkbox" data-group="tier" data-tier="2"> 3차 전직</label>
+        <label><input type="checkbox" data-group="tier" data-tier="0"> 노전직</label>
+        <label><input type="checkbox" data-group="tier" data-tier="1"> 1차 전직</label>
+        <label><input type="checkbox" data-group="tier" data-tier="2"> 2차 전직</label>
+        <label><input type="checkbox" data-group="tier" data-tier="3"> 3차 전직</label>
         <span id="pickCount" aria-live="polite"></span>
         <button type="button" id="startButton" onClick="startSort();">소트 시작</button>
     </div>

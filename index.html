@@ -6,74 +6,104 @@
 <title>엘소드 소트</title>
 <script type="text/javascript">
 
-    // 이미지 파일 이름 배열
-    const imageFiles = [
-        '나이트 엠퍼러',
-        '노바 임퍼레이터',
-        '니샤 라비린스',
-        '닉스 피에타',
-        '대라',
-        '데메르시오(니힐리다)',
-        '데메르시오(티란누스)',
-        '데이브레이커',
-        '도미네이터',
-        '둠 브링어',
-        '디앙겔리온(아눌라르)',
-        '디앙겔리온(이블리스)',
-        '디우스 아에르',
-        '라디언트 소울',
-        '레버넌트',
-        '레이지 하츠',
-        '로드 아조트',
-        '룬 마스터',
-        '리버레이터',
-        '리히터',
-        '매드 패러독스',
-        '메타모르피',
-        '모르페우스',
-        '미네르바',
-        '미스치프',
-        '범황',
-        '블랙 매서커',
-        '블러디 퀸',
-        '블루헨',
-        '비고트',
-        '비천',
-        '센츄리온',
-        '셀레스티아',
-        '아네모스',
-        '아드레스티아',
-        '아클리스',
-        '애버리스',
-        '에테르 세이지',
-        '엑시투스',
-        '엠파이어 소드',
-        '오버마인드',
-        '오즈 소서러',
-        '이노센트(슈발리에)',
-        '이노센트(이슈타르)',
-        '이터니티 위너',
-        '일천',
-        '임모탈',
-        '제네시스',
-        '젬블리스',
-        '카타스트로피(어비셔)',
-        '카타스트로피(티모리아)',
-        '코드 사리엘',
-        '코드 안티테제',
-        '코드 얼티메이트',
-        '코드 에센시아',
-        '코멧 크루세이더',
-        '템페스트 버스터',
-        '트와일라잇',
-        '트윈즈 피카로',
-        '페이탈 팬텀',
-        '퓨리어스 블레이드',
-        '프라임 오퍼레이터',
-        '프로피티스',
-        '플레임 로드',
-        '헤르셔'
-        // 추가 이미지 파일 이름을 여기에 추가
+    // 캐릭터 목록. lines의 한 줄이 한 전직 라인이고 순서대로 [1차, 2차, 3차]이다.
+    // 한 전직에 카드가 여러 장이면(루시엘 3차) 배열로 적는다.
+    // 이미지: 1·2차는 images/이름.webp, 3차는 images/이름.png, 선택 화면용은 images/thumb/이름.webp
+    const characters = [
+        { name: '엘소드', lines: [
+            ['소드 나이트', '로드 나이트', '나이트 엠퍼러'],
+            ['매직 나이트', '룬 슬레이어', '룬 마스터'],
+            ['시스 나이트', '인피니티 소드', '임모탈'],
+            ['루트 나이트', '세크리드 템플러', '제네시스']
+        ] },
+        { name: '아이샤', lines: [
+            ['하이 매지션', '엘리멘탈 마스터', '에테르 세이지'],
+            ['다크 매지션', '보이드 프린세스', '오즈 소서러'],
+            ['배틀 매지션', '디멘션 위치', '메타모르피'],
+            ['위즈 매지션', '미스틱 알케미스트', '로드 아조트']
+        ] },
+        { name: '레나', lines: [
+            ['컴뱃 레인저', '윈드 스니커', '아네모스'],
+            ['스나이핑 레인저', '그랜드 아처', '데이브레이커'],
+            ['트래핑 레인저', '나이트 와처', '트와일라잇'],
+            ['포에틱 레인저', '테일 스피너', '프로피티스']
+        ] },
+        { name: '레이븐', lines: [
+            ['소드 테이커', '블레이드 마스터', '퓨리어스 블레이드'],
+            ['오버 테이커', '레크리스 피스트', '레이지 하츠'],
+            ['웨폰 테이커', '베테랑 커맨더', '노바 임퍼레이터'],
+            ['베놈 테이커', '뮤턴트 리퍼', '레버넌트']
+        ] },
+        { name: '이브', lines: [
+            ['코드 엑조틱', '코드 네메시스', '코드 얼티메이트'],
+            ['코드 아키텍처', '코드 엠프레스', '코드 에센시아'],
+            ['코드 일렉트라', '코드 배틀 세라프', '코드 사리엘'],
+            ['코드 언노운', '코드 페일리스', '코드 안티테제']
+        ] },
+        { name: '청', lines: [
+            ['퓨리 가디언', '아이언 팔라딘', '코멧 크루세이더'],
+            ['슈팅 가디언', '데들리 체이서', '페이탈 팬텀'],
+            ['쉘링 가디언', '택티컬 트루퍼', '센츄리온'],
+            ['코르 가디언', '디바인 파네스', '디우스 아에르']
+        ] },
+        { name: '아라', lines: [
+            ['소선', '제천', '비천'],
+            ['소마', '명왕', '범황'],
+            ['소요', '수라', '대라'],
+            ['소제', '양염', '일천']
+        ] },
+        { name: '엘리시스', lines: [
+            ['세이버 나이트', '그랜드 마스터', '엠파이어 소드'],
+            ['파이로 나이트', '블레이징 하트', '플레임 로드'],
+            ['다크 나이트', '크림슨 어벤저', '블러디 퀸'],
+            ['소어 나이트', '파트로나', '아드레스티아']
+        ] },
+        { name: '애드', lines: [
+            ['사이킥 트레이서', '루나틱 사이커', '둠 브링어'],
+            ['아크 트레이서', '마스터 마인드', '도미네이터'],
+            ['타임 트레이서', '디아볼릭 에스퍼', '매드 패러독스'],
+            ['어펙트 트레이서', '디셈블러', '오버마인드']
+        ] },
+        { name: '루시엘', lines: [
+            ['킬리아크(루)', '드레드 로드(시엘)', ['카타스트로피(어비셔)', '카타스트로피(티모리아)']],
+            ['로열 가드(시엘)', '노블레스(루)', ['이노센트(슈발리에)', '이노센트(이슈타르)']],
+            ['디아블라(루)', '데모니오(시엘)', ['디앙겔리온(아눌라르)', '디앙겔리온(이블리스)']],
+            ['엠프티니스(루)', '터비스(시엘)', ['데메르시오(니힐리다)', '데메르시오(티란누스)']]
+        ] },
+        { name: '로제', lines: [
+            ['헤비 배럴', '스톰 트루퍼', '템페스트 버스터'],
+            ['블러디아', '크림슨 로제', '블랙 매서커'],
+            ['발키리', '프레이야', '미네르바'],
+            ['메탈 하트', '옵티머스', '프라임 오퍼레이터']
+        ] },
+        { name: '아인', lines: [
+            ['롭티 익스큐터', '아메 서머터지', '리히터'],
+            ['롭티 엔파서', '에브루헨 아모치온', '블루헨'],
+            ['롭티 원더러', '아포스타시아', '헤르셔'],
+            ['롭티 슈라이어', '샤츠 레프리제', '비고트']
+        ] },
+        { name: '라비', lines: [
+            ['스파키 차일드', '럼블 펌', '이터니티 위너'],
+            ['트윙클 차일드', '샤이닝 로만티카', '라디언트 소울'],
+            ['러스티 차일드', '데이드리머', '니샤 라비린스'],
+            ['러프 차일드', '펑키 포핏', '트윈즈 피카로']
+        ] },
+        { name: '노아', lines: [
+            ['세컨드 리벤저', '사일런트 섀도우', '리버레이터'],
+            ['세컨드 셀렉션', '스텔라 캐스터', '셀레스티아'],
+            ['세컨드 그리프', '페일 필그림', '닉스 피에타'],
+            ['세컨드 디젝션', '헤이지 딜루전', '모르페우스']
+        ] },
+        { name: '리티아', lines: [
+            ['포텐 파인더', '마이티 마이너', '젬블리스'],
+            ['포춘 파인더', '그리디 원더', '애버리스'],
+            ['패스 파인더', '리마 클라비스', '아클리스'],
+            ['트릭 파인더', '시니컬 스니어', '미스치프']
+        ] },
+        { name: '키림', lines: [
+            ['로스트 엔티티', '시니스터 엑자일', '엑시투스']
+        ] }
+        // 새 캐릭터는 여기에 추가
     ];
 
     function shuffleArray(array) {
@@ -85,15 +115,111 @@
         return array;
     }
 
-    const suffledFiles = shuffleArray(imageFiles);
+    // 소트에 참가하는 카드의 HTML. 시작 버튼을 누를 때 채워진다.
+    var namMember = [];
 
-    var namMember = suffledFiles.map(file => {
+    function cardHtml(name, tier) {
         return (
             "<div class='image-container'>" +
-            "<img src='https://isc10120.github.io/ElswordSort/images/" + file + ".png'> " +
-            "</div>" + file
+            "<img src='images/" + name + (tier === 2 ? ".png" : ".webp") + "'> " +
+            "</div>" + name
         );
-    });
+    }
+
+    // 캐릭터 선택 화면 +++++++++++++++++++++++++++++++++++++++
+    function buildPicker() {
+        document.getElementById("pickerList").innerHTML = characters.map((c, ci) =>
+            "<section class='pick-char'>" +
+            "<label class='pick-name'><input type='checkbox' data-group='char' data-char='" + ci + "'>" + c.name + "</label>" +
+            "<div class='pick-lines'>" + c.lines.map(line =>
+                "<div class='pick-line'>" + line.map((job, tier) => [].concat(job).map(name =>
+                    "<label class='pick-card'>" +
+                    "<input type='checkbox' data-name='" + name + "' data-char='" + ci + "' data-tier='" + tier + "'" + (tier === 2 ? " checked" : "") + ">" +
+                    "<img src='images/thumb/" + name + ".webp' alt='' loading='lazy' width='75' height='112'>" +
+                    "<span>" + name + "</span></label>"
+                ).join("")).join("") + "</div>"
+            ).join("") + "</div></section>"
+        ).join("");
+
+        document.getElementById("picker").addEventListener("change", function (event) {
+            const box = event.target;
+            if (box.dataset.group) groupCards(box).forEach(card => { card.checked = box.checked; });
+            updatePicker();
+        });
+        updatePicker();
+    }
+
+    // 묶음 체크박스(전체, 차수, 캐릭터)에 속한 카드들
+    function groupCards(box) {
+        const filter = { all: "", tier: "[data-tier='" + box.dataset.tier + "']", char: "[data-char='" + box.dataset.char + "']" };
+        return [...document.querySelectorAll("#picker input[data-name]" + filter[box.dataset.group])];
+    }
+
+    function updatePicker() {
+        document.querySelectorAll("#picker input[data-group]").forEach(box => {
+            const cards = groupCards(box);
+            const checked = cards.filter(card => card.checked).length;
+            box.checked = checked === cards.length;
+            box.indeterminate = checked > 0 && checked < cards.length;
+        });
+
+        const n = document.querySelectorAll("#picker input[data-name]:checked").length;
+        document.getElementById("pickCount").textContent =
+            n < 2 ? n + "명 선택 (2명 이상 골라주세요)" : n + "명 선택 · 최대 " + maxBattles(n) + "번 비교";
+        document.getElementById("startButton").disabled = n < 2;
+    }
+
+    // 병합 정렬의 최대 비교 횟수
+    function maxBattles(n) {
+        if (n < 2) return 0;
+        const half = Math.ceil(n / 2);
+        return maxBattles(half) + maxBattles(n - half) + n - 1;
+    }
+
+    function startSort() {
+        const picked = [...document.querySelectorAll("#picker input[data-name]:checked")];
+        if (picked.length < 2) return;
+        namMember = shuffleArray(picked).map(card => cardHtml(card.dataset.name, Number(card.dataset.tier)));
+
+        document.getElementById("picker").hidden = true;
+        document.getElementById("battleNumber").hidden = false;
+        document.getElementById("mainTable").hidden = false;
+        lstMember = [];
+        parent = [];
+        equal = [];
+        rec = [];
+        undoStack = [];
+        initList();
+        showImage();
+        window.scrollTo(0, 0);
+    }
+
+    // 뒤로가기 +++++++++++++++++++++++++++++++++++++++++++++++
+    // 선택하기 직전의 소트 상태들
+    var undoStack = [];
+
+    function choose(flag) {
+        if (finishFlag !== 0) return;
+        undoStack.push(JSON.stringify([lstMember, equal, rec, cmp1, cmp2, head1, head2, nrec, numQuestion, finishSize]));
+        sortList(flag);
+    }
+
+    // 직전 선택을 취소한다. 첫 비교에서는 캐릭터 선택 화면으로 돌아간다.
+    function goBack() {
+        if (undoStack.length === 0) {
+            document.getElementById("battleNumber").hidden = true;
+            document.getElementById("mainTable").hidden = true;
+            document.getElementById("picker").hidden = false;
+            return;
+        }
+        [lstMember, equal, rec, cmp1, cmp2, head1, head2, nrec, numQuestion, finishSize] = JSON.parse(undoStack.pop());
+        finishFlag = 0;
+        document.getElementById("resultGrid").innerHTML = "";
+        document.getElementById("resultBack").hidden = true;
+        document.getElementById("mainTable").hidden = false;
+        numQuestion--; // showImage가 다시 1을 더한다
+        showImage();
+    }
 //*********************************************************
 
 var lstMember = new Array();
@@ -314,7 +440,8 @@ showImage();
             }
         }
 
-        document.getElementById("mainTable").remove();
+        document.getElementById("mainTable").hidden = true;
+        document.getElementById("resultBack").hidden = false;
     }
 // function showResult() {
 //     var ranking = 1;
@@ -430,7 +557,14 @@ return str;
         justify-content: center;
         align-items: center;
     }
-    .middleField:hover{
+    button.middleField{
+        color: black;
+        font-size: 12px;
+    }
+    #resultBack{
+        margin: 0 auto;
+    }
+    .middleField:hover, button.middleField:hover{
         color: aliceblue;
         background-color: #93AB9D;
         cursor: pointer;
@@ -498,6 +632,106 @@ return str;
         height: auto;
     }
 
+    [hidden] {
+        display: none !important;
+    }
+
+    #picker {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 10px 20px;
+        font-family: NEXONGothic, sans-serif;
+    }
+    #picker h1 {
+        font-size: 22px;
+        text-align: center;
+    }
+    #picker input {
+        accent-color: #5F7D6B;
+    }
+    .pick-bar {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 10px 18px;
+        padding: 12px;
+        background-color: #E5E3E4;
+        border-bottom: 1px solid gray;
+    }
+    .pick-bar label, .pick-name {
+        cursor: pointer;
+    }
+    #startButton {
+        padding: 10px 24px;
+        border: 0.5px solid gray;
+        border-radius: 10px;
+        background-color: white;
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    #startButton:hover:enabled {
+        color: aliceblue;
+        background-color: #93AB9D;
+    }
+    #startButton:disabled {
+        cursor: default;
+    }
+    .pick-char {
+        padding: 14px 0;
+        border-bottom: 1px solid #c4c1c2;
+    }
+    .pick-name {
+        display: inline-block;
+        margin-bottom: 8px;
+        font-size: 17px;
+        font-weight: bold;
+    }
+    .pick-lines {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 26px;
+    }
+    .pick-line {
+        display: flex;
+        gap: 6px;
+    }
+    .pick-card {
+        position: relative;
+        width: 79px;
+        font-size: 11px;
+        text-align: center;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        cursor: pointer;
+    }
+    .pick-card input {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        margin: 2px;
+    }
+    .pick-card img {
+        display: block;
+        margin-bottom: 3px;
+        border: 2px solid transparent;
+        border-radius: 6px;
+        background-color: #f9f9f9;
+        opacity: 0.45;
+    }
+    .pick-card input:checked + img {
+        border-color: #5F7D6B;
+        opacity: 1;
+    }
+    .pick-card input:focus-visible + img {
+        outline: 2px solid #000;
+    }
+
 <!--
 A{
   text-decoration : none;
@@ -516,37 +750,52 @@ a:hover{color:#99ccff;}
 </head>
 
 <body text="#000000" bgcolor="#E5E3E4" link="#0099ff" vlink="#0099ff" alink="#0099ff">
-<div id="battleNumber" colspan="3" style="padding-bottom: 10px;">
+<div id="picker">
+    <h1>엘소드 소트</h1>
+    <div class="pick-bar">
+        <label><input type="checkbox" data-group="all"> 전체</label>
+        <label><input type="checkbox" data-group="tier" data-tier="0"> 1차 전직</label>
+        <label><input type="checkbox" data-group="tier" data-tier="1"> 2차 전직</label>
+        <label><input type="checkbox" data-group="tier" data-tier="2"> 3차 전직</label>
+        <span id="pickCount" aria-live="polite"></span>
+        <button type="button" id="startButton" onClick="startSort();">소트 시작</button>
+    </div>
+    <div id="pickerList"></div>
+</div>
+
+<div id="battleNumber" hidden colspan="3" style="padding-bottom: 10px;">
     <p>&nbsp;</p>
 </div>
 
-<div class="mainCol" id="mainTable" align="center">
-    <div class="mainCol item" id="leftField" onClick="if(finishFlag==0)sortList(-1);">
+<div class="mainCol" id="mainTable" align="center" hidden>
+    <div class="mainCol item" id="leftField" onClick="choose(-1);">
     </div>
     <div class="mainCol middle">
         <div style="padding: 40px">
-            <img style="width: 120px; rotate: 50deg" src="https://isc10120.github.io/ElswordSort/images/헤지호그.png" alt="헤지호그">
+            <img style="width: 120px; rotate: 50deg" src="images/헤지호그.png" alt="헤지호그">
         </div>
-        <div class="middleField" onClick="if(finishFlag==0)sortList(0);">
+        <div class="middleField" onClick="choose(0);">
             둘 다 좋다
         </div>
-        <div class="middleField" onClick="if(finishFlag==0)sortList(0);">
+        <div class="middleField" onClick="choose(0);">
             모르겠다
         </div>
+        <button type="button" class="middleField" onClick="goBack();">뒤로가기</button>
     </div>
-    <div class="mainCol item" id="rightField" onClick="if(finishFlag==0)sortList(1);">
+    <div class="mainCol item" id="rightField" onClick="choose(1);">
     </div>
 </div>
 
+<button type="button" class="middleField" id="resultBack" onClick="goBack();" hidden>뒤로가기</button>
 <div id="resultGrid" style="text-align:center; margin-top: 20px"></div>
 
 <p style="display: flex; justify-content: center"><font size="2" face="NEXONGothic"><span style="">셀레 취업시켜주세요</span></font></p>
 <p style="display: flex; justify-content: center"><font size="2" face="NEXONGothic">프피도요...</font></p>
+<p style="display: flex; justify-content: center"><font size="2" face="NEXONGothic" color="green"><b>녹힐 파이팅</b></font></p>
 
 <script type="text/javascript">
 
-initList();
-showImage();
+buildPicker();
 
 </script>
 

@@ -1,9 +1,8 @@
-﻿<!DOCTYPE html>
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#171c36">
+<meta http-equiv="Content-Style-Type" content="text/css">
+<meta http-equiv="Content-Script-Type" content="text/javascript">
 <title>엘소드 소트</title>
 <script type="text/javascript">
 
@@ -120,16 +119,15 @@
 
     // 소트에 참가하는 카드의 HTML. 시작 버튼을 누를 때 채워진다.
     var namMember = [];
-
     // namMember와 같은 순서의 캐릭터 색
     var cardColors = [];
 
     // tier: 0 노전직, 1~3 전직 차수
     function cardHtml(name, ci, tier) {
         return (
-            "<div class='image-container' style='--c: " + characters[ci].color + "'>" +
-            "<img src='images/" + name + (tier === 3 ? ".png" : ".webp") + "' alt=''>" +
-            "</div><span class='fighter-name'>" + name + "</span>"
+            "<div class='image-container'>" +
+            "<img src='images/" + name + (tier === 3 ? ".png" : ".webp") + "' style='background-color: " + characters[ci].color + "'> " +
+            "</div>" + name
         );
     }
 
@@ -137,35 +135,20 @@
         return (
             "<label class='pick-card'>" +
             "<input type='checkbox' data-name='" + name + "' data-char='" + ci + "' data-tier='" + tier + "'" + (tier === 3 ? " checked" : "") + ">" +
-            "<i></i>" +
-            "<img src='images/thumb/" + name + ".webp' alt='' loading='lazy' width='150' height='224'>" +
+            "<img src='images/thumb/" + name + ".webp' alt='' loading='lazy' width='75' height='112' style='background-color: " + characters[ci].color + "'>" +
             "<span>" + name + "</span></label>"
         );
-    }
-
-    // 배경색 위에서 잘 읽히는 글자색 (WCAG 상대 휘도 기준)
-    function textOn(color) {
-        const [r, g, b] = [1, 3, 5].map(i => {
-            const v = parseInt(color.slice(i, i + 2), 16) / 255;
-            return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-        });
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.2 ? "#171c36" : "#ffffff";
-    }
-
-    // 화면 전환: picker, battle, result
-    function showView(view) {
-        ["picker", "battle", "result"].forEach(id => { document.getElementById(id).hidden = id !== view; });
-        document.body.className = view;
     }
 
     // 캐릭터 선택 화면 +++++++++++++++++++++++++++++++++++++++
     function buildPicker() {
         document.getElementById("pickerList").innerHTML = characters.map((c, ci) =>
-            "<section class='pick-char' style='--c: " + c.color + "; --on-c: " + textOn(c.color) + "'>" +
-            "<label class='pick-name'><input type='checkbox' data-group='char' data-char='" + ci + "'><span>" + c.name + "</span></label>" +
-            "<div class='pick-line pick-base'>" + (c.base || [c.name]).map(name => pickCardHtml(name, ci, 0)).join("") + "</div>" +
-            "<div class='pick-lines'>" + c.lines.map(line =>
-                "<div class='pick-line" + (line.flat().length > 3 ? " wide" : "") + "'>" + line.map((job, i) =>
+            "<section class='pick-char'>" +
+            "<label class='pick-name'><input type='checkbox' data-group='char' data-char='" + ci + "'>" + c.name + "</label>" +
+            "<div class='pick-lines'>" +
+            "<div class='pick-line'>" + (c.base || [c.name]).map(name => pickCardHtml(name, ci, 0)).join("") + "</div>" +
+            c.lines.map(line =>
+                "<div class='pick-line'>" + line.map((job, i) =>
                     [].concat(job).map(name => pickCardHtml(name, ci, i + 1)).join("")
                 ).join("") + "</div>"
             ).join("") + "</div></section>"
@@ -195,7 +178,7 @@
 
         const n = document.querySelectorAll("#picker input[data-name]:checked").length;
         document.getElementById("pickCount").textContent =
-            n < 2 ? "2명 이상 골라주세요" : n + "명 선택, 최대 " + maxBattles(n) + "번 비교";
+            n < 2 ? n + "명 선택 (2명 이상 골라주세요)" : n + "명 선택 · 최대 " + maxBattles(n) + "번 비교";
         document.getElementById("startButton").disabled = n < 2;
     }
 
@@ -213,7 +196,9 @@
         namMember = picked.map(card => cardHtml(card.dataset.name, card.dataset.char, Number(card.dataset.tier)));
         cardColors = picked.map(card => characters[card.dataset.char].color);
 
-        showView("battle");
+        document.getElementById("picker").hidden = true;
+        document.getElementById("battleNumber").hidden = false;
+        document.getElementById("mainTable").hidden = false;
         lstMember = [];
         parent = [];
         equal = [];
@@ -237,12 +222,17 @@
     // 직전 선택을 취소한다. 첫 비교에서는 캐릭터 선택 화면으로 돌아간다.
     function goBack() {
         if (undoStack.length === 0) {
-            showView("picker");
+            document.getElementById("battleNumber").hidden = true;
+            document.getElementById("mainTable").hidden = true;
+            document.getElementById("picker").hidden = false;
+            document.body.className = "";
             return;
         }
         [lstMember, equal, rec, cmp1, cmp2, head1, head2, nrec, numQuestion, finishSize] = JSON.parse(undoStack.pop());
         finishFlag = 0;
-        showView("battle");
+        document.getElementById("resultGrid").innerHTML = "";
+        document.getElementById("resultBack").hidden = true;
+        document.getElementById("mainTable").hidden = false;
         numQuestion--; // showImage가 다시 1을 더한다
         showImage();
     }
@@ -417,6 +407,9 @@ nrec = 0;
 }
 
 if (cmp1<0) {
+str = "Battle No."+(numQuestion-1)+"<br>"+Math.floor(finishSize*100/totalSize)+"% sorted.";
+document.getElementById("battleNumber").innerHTML = str;
+
 showResult();
 finishFlag = 1;
 }
@@ -429,14 +422,28 @@ showImage();
     function showResult() {
         var ranking = 1;
         var sameRank = 1;
-        var items = [];
+        var resultGrid = document.getElementById("resultGrid");
+
+        resultGrid.innerHTML = ""; // Clear previous content
 
         for (var i = 0; i < namMember.length; i++) {
-            items.push(
-                "<div class='grid-item'>" +
-                namMember[lstMember[0][i]].replace("class='image-container'", "class='image-container-res'").replace("<img ", "<img loading='lazy' ") +
-                "<div class='rank'>" + ranking + "</div></div>"
-            );
+            // Create grid item
+            var gridItem = document.createElement("div");
+            gridItem.className = "grid-item";
+
+            // Create rank element
+            var rankElement = document.createElement("div");
+            rankElement.className = "rank";
+            rankElement.textContent = ranking;
+
+            // Replace 'image-container' with 'image-container-res' in namMember
+            var modifiedContent = namMember[lstMember[0][i]].replace(/class='image-container'/g, "class='image-container-res'");
+
+            // Append rank and modified namMember content
+            gridItem.appendChild(rankElement);
+            gridItem.innerHTML += modifiedContent;
+
+            resultGrid.appendChild(gridItem);
 
             // Update rank
             if (i < namMember.length - 1) {
@@ -449,11 +456,9 @@ showImage();
             }
         }
 
-        document.getElementById("podium").innerHTML = items.slice(0, 3).join("");
-        document.getElementById("resultGrid").innerHTML = items.slice(3).join("");
-        document.getElementById("resultSummary").textContent = namMember.length + "명을 " + (numQuestion - 1) + "번 비교했어요";
-        showView("result");
-        window.scrollTo(0, 0);
+        document.getElementById("mainTable").hidden = true;
+        document.getElementById("resultBack").hidden = false;
+        document.body.className = "";
     }
 // function showResult() {
 //     var ranking = 1;
@@ -482,13 +487,14 @@ showImage();
 //比較する２つ要素の?示+++++++++++++++++++++++++++++++++++
 function showImage() {
     var percent = Math.floor(finishSize*100/totalSize);
-    var str0 = "<span>"+numQuestion+"번째 비교</span><span>"+percent+"%</span><progress max='100' value='"+percent+"' aria-label='진행률'></progress>";
+    var str0 = "<div class='progress'><span>"+numQuestion+"번째 비교</span><span>"+percent+"%</span><progress max='100' value='"+percent+"' aria-label='진행률'></progress></div>";
     var str1 = ""+toNameFace(lstMember[cmp1][head1]);
     var str2 = ""+toNameFace(lstMember[cmp2][head2]);
 
     document.getElementById("battleNumber").innerHTML = str0;
     document.getElementById("leftField").innerHTML = str1;
     document.getElementById("rightField").innerHTML = str2;
+    document.body.className = "battle";
     document.body.style.setProperty("--left", cardColors[lstMember[cmp1][head1]]);
     document.body.style.setProperty("--right", cardColors[lstMember[cmp2][head2]]);
 
@@ -515,272 +521,167 @@ return str;
 </script>
 <style type="text/css">
     @font-face {
-        font-family: 'NEXONGothic';
-        src: url('font/NEXON Lv1 Gothic Low OTF.otf') format('opentype');
-        font-weight: 400;
-        font-display: swap;
-    }
-    @font-face {
-        font-family: 'NEXONGothic';
-        src: url('font/NEXON Lv1 Gothic Low OTF Bold.otf') format('opentype');
-        font-weight: 700;
-        font-display: swap;
+        font-family: 'NEXONGothic'; /* 폰트 이름 */
+        src: url('font/NEXON Lv1 Gothic Low OTF.otf') format('opentype'),
+        url('font/NEXON Lv1 Gothic Low OTF Bold.otf') format('opentype'),
+        url('font/NEXON Lv1 Gothic Low OTF Light.otf') format('opentype');
+        font-weight: normal; /* 폰트 굵기 */
+        font-style: normal;  /* 폰트 스타일 */
     }
 
-    :root {
-        --ground: #171c36;
-        --raised: #252c50;
-        --line: #414b7a;
-        --text: #f3f5fd;
-        --muted: #aeb7da;
-        --drop: #6cc4ff; /* 헤지호그 물방울 색. 선택과 주요 버튼에만 쓴다 */
+    .image-container {
+        width: 285px ; /* 고정 너비 */
+        height: 425px; /* 고정 높이 */
+        overflow: hidden; /* 넘치는 부분 잘라내기 */
+        position: relative; /* 자식 요소의 위치 조정 */
     }
 
-    * {
-        box-sizing: border-box;
+    .image-container img {
+        width: 100%; /* 너비를 100%로 설정하여 줄이기 */
+        height: auto; /* 비율에 맞게 높이를 자동 조정 */
+        display: block; /* 이미지의 기본 여백 제거 */
     }
-    [hidden] {
-        display: none !important;
+
+    .image-container:hover img {
+        cursor: pointer;
     }
-    body {
-        margin: 0;
-        min-height: 100vh;
+
+    #mainTable{
+        font-size: 12px;
+        font-family: NEXONGothic;
+        text-align: center;
+        vertical-align: middle;
+        width: 410px;
+        margin-left: auto;
+        margin-right: auto;
+        border-collapse: separate;
+        border-spacing: 10px 5px;
+    }
+
+    #leftField{
+        border: 0px solid #000;
+    }
+
+    #rightField{
+        border: 0px solid #000;
+    }
+
+    .middleField{
+        display: flex;
+        width: 120px;
+        height: 40px;
+        border-radius: 10px;
+        background-color: white;
+        font-family: NEXONGothic;
+        border: 0.5px solid gray;
+        border-color: gray;
+        justify-content: center;
+        align-items: center;
+    }
+    button.middleField{
+        color: black;
+        font-size: 12px;
+    }
+    #resultBack{
+        margin: 0 auto;
+    }
+    .middleField:hover, button.middleField:hover{
+        color: aliceblue;
+        background-color: #93AB9D;
+        cursor: pointer;
+    }
+
+    .mainCol{
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+    }
+    .mainCol.middle{
         display: flex;
         flex-direction: column;
-        background-color: var(--ground);
-        color: var(--text);
-        font: 15px/1.45 NEXONGothic, sans-serif;
-        word-break: keep-all;
-        overflow-wrap: anywhere;
-    }
-    h1 {
-        margin: 0;
-        font-size: 26px;
-        line-height: 1.2;
-    }
-    button {
-        color: inherit;
-        font: inherit;
-        cursor: pointer;
-    }
-    :focus-visible {
-        outline: 3px solid var(--drop);
-        outline-offset: 3px;
-    }
-
-    .button {
-        min-height: 46px;
-        padding: 0 22px;
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        background-color: var(--raised);
-        font-weight: 700;
-    }
-    .button:hover {
-        border-color: var(--text);
-    }
-    .button.primary {
-        border-color: var(--drop);
-        background-color: var(--drop);
-        color: var(--ground);
-    }
-    .button.primary:hover {
-        background-color: #97d6ff;
-    }
-    .button:disabled {
-        border-color: var(--line);
-        background-color: transparent;
-        color: var(--muted);
-        cursor: default;
-    }
-    .button.quiet {
-        border-color: transparent;
-        background-color: transparent;
-        font-weight: 400;
-    }
-    .button.quiet:hover {
-        text-decoration: underline;
-        text-underline-offset: 4px;
-    }
-
-    /* 캐릭터 선택 화면 */
-    #picker, #result {
-        width: 100%;
-        max-width: 1140px;
-        margin: 0 auto;
-        padding: 28px 20px 0;
-    }
-    .pick-bar {
-        position: sticky;
-        top: 0;
-        z-index: 2;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 10px 20px;
-        margin: 0 -8px;
-        padding: 14px 8px;
-        background-color: var(--ground);
-        border-bottom: 1px solid var(--line);
-    }
-    .chips {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-    }
-    /* 체크박스는 숨기고 옆 요소로 상태를 보여준다 */
-    .chips input, .pick-name input, .pick-card input {
-        position: absolute;
-        opacity: 0;
-        pointer-events: none;
-    }
-    .chips label {
-        position: relative;
-        cursor: pointer;
-    }
-    .chips span {
-        display: block;
-        padding: 8px 15px;
-        border: 1px solid var(--line);
-        border-radius: 99px;
-        color: var(--muted);
-    }
-    .chips label:hover span {
-        border-color: var(--text);
-        color: var(--text);
-    }
-    .chips input:indeterminate + span {
-        border-color: var(--drop);
-        color: var(--text);
-    }
-    .chips input:checked + span {
-        border-color: var(--drop);
-        background-color: var(--drop);
-        color: var(--ground);
-        font-weight: 700;
-    }
-    #pickCount {
-        margin-left: auto;
-        color: var(--muted);
-        text-align: right;
-    }
-
-    .pick-char {
-        display: grid;
-        grid-template-columns: 92px auto 1fr;
-        gap: 0 20px;
-        padding: 16px 0;
-        border-bottom: 1px solid var(--line);
-    }
-    .pick-name {
-        position: relative;
-        display: flex;
-        cursor: pointer;
-    }
-    .pick-name span {
-        flex: 1;
-        display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: 8px;
-        background-color: var(--c);
-        color: var(--on-c);
-        font-size: 17px;
-        font-weight: 700;
     }
-    .pick-name:hover span {
-        text-decoration: underline;
-        text-underline-offset: 4px;
-    }
-    .pick-lines {
+
+    .mainCol.item{
         display: flex;
-        flex-wrap: wrap;
-        gap: 12px 20px;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-size: 12pt;
+        font-weight: bold;
     }
-    .pick-line {
-        display: flex;
-        gap: 6px;
+    
+    #resultGrid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); /* 칸 크기 조정 가능 */
+        gap: 10px; /* 칸 간격 */
+        width: 80%; /* 그리드 전체 너비 */
+        font-family: NEXONGothic, sans-serif;
+        margin: 10%;
     }
-    .pick-card {
-        position: relative;
-        width: 62px;
-        color: var(--muted);
-        font-size: 11px;
-        line-height: 1.3;
+    .grid-item {
+        border: 1px solid #000;
         text-align: center;
-        cursor: pointer;
+        box-sizing: border-box;
+        background-color: #f9f9f9;
+        overflow: hidden; /* 내용 넘침 방지 */
+        position: relative;
+        padding-bottom: 5px;
     }
-    .pick-card img {
-        display: block;
-        width: 100%;
-        height: auto;
-        aspect-ratio: 570 / 850;
+    .rank {
+        font-size: 15px;
+        color: black;
+        font-weight: bold;
+        position: absolute;
+        top: 5px;
+        left: 5px;
+        background-color: rgba(255, 255, 255, 0.8);
+        padding: 2px 5px;
+        border-radius: 3px;
+    }
+    .image-container-res {
+        display: flex;
+        justify-content: center;
+        align-items: center;
         margin-bottom: 5px;
-        border-radius: 6px;
-        background-color: var(--c);
-        opacity: 0.38;
     }
-    .pick-card:hover img {
-        opacity: 0.75;
+    .image-container-res img {
+        max-width: 100%;
+        height: auto;
     }
-    .pick-card input:checked ~ img {
-        opacity: 1;
-        box-shadow: 0 0 0 2px var(--drop);
-    }
-    .pick-card input:checked ~ span {
-        color: var(--text);
-    }
-    .pick-card i {
-        position: absolute;
-        top: -4px;
-        right: -3px;
-        z-index: 1;
-        display: none;
-        width: 18px;
-        height: 18px;
-        border-radius: 50%;
-        background-color: var(--drop);
-    }
-    .pick-card i::after {
-        content: "";
-        position: absolute;
-        left: 6px;
-        top: 3px;
-        width: 4px;
-        height: 8px;
-        border: solid var(--ground);
-        border-width: 0 2px 2px 0;
-        transform: rotate(45deg);
-    }
-    .pick-card input:checked ~ i {
-        display: block;
-    }
-    .chips input:focus-visible + span,
-    .pick-name input:focus-visible + span,
-    .pick-card input:focus-visible ~ img {
-        outline: 3px solid var(--text);
-        outline-offset: 3px;
+
+    [hidden] {
+        display: none !important;
     }
 
     /* 소트 화면: 배경을 두 캐릭터의 색으로 비스듬히 나눈다 */
     body.battle {
-        --left-ground: color-mix(in srgb, var(--left) 48%, var(--ground));
-        --right-ground: color-mix(in srgb, var(--right) 48%, var(--ground));
+        --left-ground: color-mix(in srgb, var(--left) 48%, #171c36);
+        --right-ground: color-mix(in srgb, var(--right) 48%, #171c36);
         background: linear-gradient(102deg, var(--left-ground) 50%, var(--right-ground) calc(50% + 1px)) fixed;
+        color: #f3f5fd;
     }
-    #battle {
-        width: 100%;
-        max-width: 1060px;
-        margin: 0 auto;
-        padding: 22px 20px 0;
+    body.battle .middleField:not(:hover) {
+        color: black;
     }
-    #battleNumber {
+    body.battle font[color=green] {
+        color: #4fdc7c;
+    }
+
+    /* 진행률 막대 */
+    .progress {
         display: grid;
         grid-template-columns: 1fr auto;
         gap: 8px;
-        font-weight: 700;
+        max-width: 1020px;
+        margin: 0 auto;
+        padding: 14px 12px 12px;
+        font: bold 15px NEXONGothic, sans-serif;
     }
-    #battleNumber progress {
+    .progress progress {
         grid-column: 1 / -1;
         width: 100%;
         height: 8px;
@@ -790,362 +691,196 @@ return str;
         overflow: hidden;
         appearance: none;
     }
-    #battleNumber progress::-webkit-progress-bar {
+    .progress progress::-webkit-progress-bar {
         background-color: rgba(23, 28, 54, 0.55);
     }
-    #battleNumber progress::-webkit-progress-value {
-        background-color: var(--text);
+    .progress progress::-webkit-progress-value {
+        background-color: #f3f5fd;
     }
-    #battleNumber progress::-moz-progress-bar {
-        background-color: var(--text);
+    .progress progress::-moz-progress-bar {
+        background-color: #f3f5fd;
     }
 
-    #mainTable {
-        --card: min(350px, 34vw, calc((100vh - 250px) * 0.67));
-        display: grid;
-        grid-template-columns: 1fr auto 1fr;
-        align-items: center;
-        gap: 24px;
-        margin-top: 26px;
-    }
-    .fighter {
-        justify-self: end;
-        width: var(--card);
-        min-width: 200px;
-        padding: 0;
-        border: 0;
-        border-radius: 16px;
-        background: none;
-        font-size: 20px;
-        font-weight: 700;
-        line-height: 1.3;
+    /* 카드에 마우스를 올렸을 때 */
+    .mainCol.item {
+        cursor: pointer;
         transition: transform 0.15s ease-out;
     }
-    #rightField {
-        justify-self: start;
-    }
-    .fighter:active {
+    .mainCol.item:active {
         transform: scale(0.98);
     }
-    .image-container img, .image-container-res img {
-        display: block;
-        width: 100%;
-        height: auto;
-        aspect-ratio: 570 / 850;
-        background-color: var(--c);
-    }
-    .image-container {
-        margin-bottom: 14px;
-        border-radius: 16px;
-        overflow: hidden;
-        box-shadow: 0 10px 30px rgba(12, 15, 32, 0.45);
-    }
-    .fighter-name {
-        display: block;
-        min-height: 1.3em;
-    }
     @media (hover: hover) {
-        .fighter:hover {
+        .mainCol.item:hover {
             transform: translateY(-6px);
         }
-        .fighter:hover .image-container {
-            box-shadow: 0 0 0 4px var(--text), 0 16px 36px rgba(12, 15, 32, 0.5);
+        .mainCol.item:hover .image-container {
+            z-index: -1; /* 그림자가 이름을 가리지 않게 */
+            box-shadow: 0 0 0 4px #f3f5fd, 0 16px 36px rgba(12, 15, 32, 0.5);
         }
     }
-    .choices {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
-        width: 140px;
-    }
-    .choices img {
-        align-self: center;
-        width: 112px;
-        margin: 0 0 22px;
-        rotate: 50deg;
-    }
-    .choices .button {
-        padding: 0 8px;
-    }
-
-    /* 결과 화면 */
-    .result-head {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 6px 20px;
-        margin-bottom: 26px;
-    }
-    #resultSummary {
-        margin: 0;
-        color: var(--muted);
-    }
-    #resultBack {
-        margin-left: auto;
-    }
-    #podium {
-        display: flex;
-        justify-content: center;
-        align-items: flex-end;
-        gap: 18px;
-        margin-bottom: 14px;
-    }
-    #podium .grid-item {
-        width: 210px;
-        font-size: 17px;
-    }
-    #podium .grid-item:first-child {
-        width: 290px;
-        font-size: 22px;
-    }
-    #podium .fighter-name {
-        min-height: 60px;
-        line-height: 30px;
-    }
-    #resultGrid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-        gap: 20px 12px;
-    }
-    .grid-item {
-        position: relative;
-        font-size: 13px;
-        font-weight: 700;
-        line-height: 1.35;
-        text-align: center;
-    }
-    .image-container-res {
-        margin-bottom: 8px;
-        border-radius: 8px;
-        overflow: hidden;
-    }
-    #podium .image-container-res {
-        border-radius: 14px;
-    }
-    .rank {
-        position: absolute;
-        top: 0;
-        left: 0;
-        min-width: 30px;
-        padding: 4px 8px;
-        border-radius: 8px 0 8px 0;
-        background-color: var(--ground);
-        font-size: 14px;
-    }
-    #podium .rank {
-        min-width: 44px;
-        padding: 6px 12px;
-        border-radius: 14px 0 14px 0;
-        background-color: var(--text);
-        color: var(--ground);
-        font-size: 22px;
-    }
-    #podium .grid-item:first-child .rank {
-        background-color: var(--drop);
-        font-size: 32px;
-    }
-
-    footer {
-        margin-top: auto;
-        padding: 44px 20px 28px;
-        font-size: 13px;
-        text-align: center;
-    }
-    footer p {
-        margin: 0 0 8px;
-    }
-    .nokhil {
-        color: #4fdc7c;
-        font-weight: 700;
-    }
-
-    @media (max-width: 760px) {
-        #picker, #result {
-            padding: 20px 12px 0;
-        }
-        #picker h1, #result h1 {
-            font-size: 22px;
-        }
-        .pick-bar {
-            gap: 10px;
-            padding: 10px 8px;
-        }
-        .chips {
-            width: 100%;
-            gap: 5px;
-        }
-        .chips label {
-            flex: 1;
-        }
-        .chips span {
-            padding: 8px 2px;
-            font-size: 13px;
-            text-align: center;
-            white-space: nowrap;
-        }
-        #pickCount {
-            flex: 1;
-            margin: 0;
-            font-size: 13px;
-            text-align: left;
-        }
-        .pick-char {
-            grid-template-columns: 1fr auto;
-            gap: 12px;
-        }
-        .pick-name span {
-            justify-content: flex-start;
-            align-self: center;
-            min-height: 48px;
-            padding: 0 16px;
-        }
-        .pick-base .pick-card {
-            width: 54px;
-        }
-        .pick-lines {
-            grid-column: 1 / -1;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 14px 12px;
-        }
-        .pick-line.wide {
-            grid-column: 1 / -1;
-        }
-        .pick-lines .pick-card {
-            flex: 1 1 0;
-            width: auto;
-            max-width: 76px;
-            font-size: 10px;
-        }
-
-        #battle {
-            padding: 14px 12px 0;
-        }
-        #mainTable {
-            --card: min(100%, calc((100vh - 270px) * 0.67));
-            grid-template-columns: 1fr 1fr;
-            align-items: start;
-            gap: 20px 12px;
-            margin-top: 18px;
-        }
-        .fighter {
-            min-width: 0;
-            font-size: 16px;
-        }
-        #rightField {
-            order: 1;
-        }
-        .choices {
-            order: 2;
-            grid-column: 1 / -1;
-            display: grid;
-            grid-template-columns: auto 1fr 1fr;
-            align-items: center;
-            width: 100%;
-        }
-        .choices img {
-            width: 52px;
-            margin: 0 8px;
-        }
-        .choices .quiet {
-            grid-column: 1 / -1;
-        }
-
-        .result-head {
-            display: grid;
-            grid-template-columns: 1fr auto;
-            margin-bottom: 20px;
-        }
-        #resultBack {
-            grid-column: 2;
-            grid-row: 1 / 3;
-        }
-        #podium .fighter-name {
-            min-height: 0;
-            line-height: 1.35;
-        }
-        #podium {
-            align-items: flex-start;
-            margin-bottom: 28px;
-            flex-wrap: wrap;
-            gap: 16px 12px;
-        }
-        #podium .grid-item {
-            width: calc(50% - 6px);
-            max-width: 210px;
-            font-size: 15px;
-        }
-        #podium .grid-item:first-child {
-            width: 100%;
-            max-width: 250px;
-            margin: 0 calc(50% - 125px);
-            font-size: 19px;
-        }
-        #resultGrid {
-            grid-template-columns: repeat(auto-fill, minmax(94px, 1fr));
-            gap: 16px 8px;
-        }
-    }
-
     @media (prefers-reduced-motion: reduce) {
-        .fighter {
+        .mainCol.item {
             transition: none;
         }
     }
+
+    #picker {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 10px 20px;
+        font-family: NEXONGothic, sans-serif;
+    }
+    #picker h1 {
+        font-size: 22px;
+        text-align: center;
+    }
+    #picker input {
+        accent-color: #5F7D6B;
+    }
+    .pick-bar {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 10px 18px;
+        padding: 12px;
+        background-color: #E5E3E4;
+        border-bottom: 1px solid gray;
+    }
+    .pick-bar label, .pick-name {
+        cursor: pointer;
+    }
+    #startButton {
+        padding: 10px 24px;
+        border: 0.5px solid gray;
+        border-radius: 10px;
+        background-color: white;
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    #startButton:hover:enabled {
+        color: aliceblue;
+        background-color: #93AB9D;
+    }
+    #startButton:disabled {
+        cursor: default;
+    }
+    .pick-char {
+        padding: 14px 0;
+        border-bottom: 1px solid #c4c1c2;
+    }
+    .pick-name {
+        display: inline-block;
+        margin-bottom: 8px;
+        font-size: 17px;
+        font-weight: bold;
+    }
+    .pick-lines {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 26px;
+    }
+    .pick-line {
+        display: flex;
+        gap: 6px;
+    }
+    .pick-card {
+        position: relative;
+        width: 79px;
+        font-size: 11px;
+        text-align: center;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        cursor: pointer;
+    }
+    .pick-card input {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        margin: 2px;
+    }
+    .pick-card img {
+        display: block;
+        margin-bottom: 3px;
+        border: 2px solid transparent;
+        border-radius: 6px;
+        background-clip: padding-box;
+        opacity: 0.45;
+    }
+    .pick-card input:checked + img {
+        border-color: #5F7D6B;
+        opacity: 1;
+    }
+    .pick-card input:focus-visible + img {
+        outline: 2px solid #000;
+    }
+
+<!--
+A{
+  text-decoration : none;
+}
+-->
+<!--
+a:hover{color:#99ccff;}
+-->
 </style>
+<meta name="generator" content="Namo WebEditor(Trial)">
+<meta http-equiv="content-type" content="text/html; charset=utf-8">
 <meta name="robots" content="index, follow">
 <meta name="description" content="엘소드 캐릭터 소트 기능을 제공하는 페이지입니다.">
 <meta name="keywords" content="엘소드 소트, 엘소드, 소트, Elsword Sort, Elsword Character Sort, 엘소드 캐릭터 소트, 엘소드 이상형 월드컵">
 <meta name="google-site-verification" content="ryI6wwOzsARSjhkJnpBl5afN7HQvj9Qmo2nR1Dw_Y9k" />
 </head>
 
-<body>
-<main id="picker">
+<body text="#000000" bgcolor="#E5E3E4" link="#0099ff" vlink="#0099ff" alink="#0099ff">
+<div id="picker">
     <h1>엘소드 소트</h1>
     <div class="pick-bar">
-        <div class="chips">
-            <label><input type="checkbox" data-group="all"><span>전체</span></label>
-            <label><input type="checkbox" data-group="tier" data-tier="0"><span>노전직</span></label>
-            <label><input type="checkbox" data-group="tier" data-tier="1"><span>1차 전직</span></label>
-            <label><input type="checkbox" data-group="tier" data-tier="2"><span>2차 전직</span></label>
-            <label><input type="checkbox" data-group="tier" data-tier="3"><span>3차 전직</span></label>
-        </div>
+        <label><input type="checkbox" data-group="all"> 전체</label>
+        <label><input type="checkbox" data-group="tier" data-tier="0"> 노전직</label>
+        <label><input type="checkbox" data-group="tier" data-tier="1"> 1차 전직</label>
+        <label><input type="checkbox" data-group="tier" data-tier="2"> 2차 전직</label>
+        <label><input type="checkbox" data-group="tier" data-tier="3"> 3차 전직</label>
         <span id="pickCount" aria-live="polite"></span>
-        <button type="button" class="button primary" id="startButton" onClick="startSort();">소트 시작</button>
+        <button type="button" id="startButton" onClick="startSort();">소트 시작</button>
     </div>
     <div id="pickerList"></div>
-</main>
+</div>
 
-<main id="battle" hidden>
-    <div id="battleNumber"></div>
-    <div id="mainTable">
-        <button type="button" class="fighter" id="leftField" onClick="choose(-1);"></button>
-        <div class="choices">
-            <img src="images/헤지호그.png" alt="헤지호그">
-            <button type="button" class="button" onClick="choose(0);">둘 다 좋다</button>
-            <button type="button" class="button" onClick="choose(0);">모르겠다</button>
-            <button type="button" class="button quiet" id="battleBack" onClick="goBack();">뒤로가기</button>
+<div id="battleNumber" hidden colspan="3" style="padding-bottom: 10px;">
+    <p>&nbsp;</p>
+</div>
+
+<div class="mainCol" id="mainTable" align="center" hidden>
+    <div class="mainCol item" id="leftField" onClick="choose(-1);">
+    </div>
+    <div class="mainCol middle">
+        <div style="padding: 40px">
+            <img style="width: 120px; rotate: 50deg" src="images/헤지호그.png" alt="헤지호그">
         </div>
-        <button type="button" class="fighter" id="rightField" onClick="choose(1);"></button>
+        <div class="middleField" onClick="choose(0);">
+            둘 다 좋다
+        </div>
+        <div class="middleField" onClick="choose(0);">
+            모르겠다
+        </div>
+        <button type="button" class="middleField" onClick="goBack();">뒤로가기</button>
     </div>
-</main>
-
-<main id="result" hidden>
-    <div class="result-head">
-        <h1>소트 결과</h1>
-        <p id="resultSummary"></p>
-        <button type="button" class="button" id="resultBack" onClick="goBack();">뒤로가기</button>
+    <div class="mainCol item" id="rightField" onClick="choose(1);">
     </div>
-    <div id="podium"></div>
-    <div id="resultGrid"></div>
-</main>
+</div>
 
-<footer>
-    <p>셀레 취업시켜주세요</p>
-    <p>프피도요...</p>
-    <p class="nokhil">녹힐 파이팅</p>
-</footer>
+<button type="button" class="middleField" id="resultBack" onClick="goBack();" hidden>뒤로가기</button>
+<div id="resultGrid" style="text-align:center; margin-top: 20px"></div>
+
+<p style="display: flex; justify-content: center"><font size="2" face="NEXONGothic"><span style="">셀레 취업시켜주세요</span></font></p>
+<p style="display: flex; justify-content: center"><font size="2" face="NEXONGothic">프피도요...</font></p>
+<p style="display: flex; justify-content: center"><font size="2" face="NEXONGothic" color="green"><b>녹힐 파이팅</b></font></p>
 
 <script type="text/javascript">
 

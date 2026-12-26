@@ -701,6 +701,18 @@ return str;
         background-color: #f3f5fd;
     }
 
+    /* 가운데 헤지호그: 발끝을 축으로 좌우로 기울며 통통 뛴다 */
+    .hedgehog {
+        padding: 40px;
+        transform-origin: 50% 80%;
+        animation: hedgehog-hop 1.8s ease-in-out infinite;
+    }
+    @keyframes hedgehog-hop {
+        0%, 50%, 100% { transform: scale(1.06, 0.93); }
+        25% { transform: translateY(-14px) rotate(-7deg) scale(0.97, 1.04); }
+        75% { transform: translateY(-14px) rotate(7deg) scale(0.97, 1.04); }
+    }
+
     /* 카드에 마우스를 올렸을 때 */
     .mainCol.item {
         cursor: pointer;
@@ -721,6 +733,9 @@ return str;
     @media (prefers-reduced-motion: reduce) {
         .mainCol.item {
             transition: none;
+        }
+        .hedgehog {
+            animation: none;
         }
     }
 
@@ -860,7 +875,7 @@ a:hover{color:#99ccff;}
     <div class="mainCol item" id="leftField" onClick="choose(-1);">
     </div>
     <div class="mainCol middle">
-        <div style="padding: 40px">
+        <div class="hedgehog">
             <img style="width: 120px; rotate: 50deg" src="images/헤지호그.png" alt="헤지호그">
         </div>
         <div class="middleField" onClick="choose(0);">
